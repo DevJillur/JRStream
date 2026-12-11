@@ -535,10 +535,10 @@ const M3U_URLS = [
 	'https://raw.githubusercontent.com/time2shine/Rokon-IPTV/main/playlist.m3u',
 	'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/International-Playlist.m3u'
 ];
-const PAGE_SIZE = 400;
-const LOAD_TIMEOUT_MS = 15000;
-const SKIP_DELAY_S = 3;
-const MAX_AUTO_SKIPS = 10;
+const PAGE_SIZE = 400;          // sidebar draws this many channels at a time (the iptv-org index has thousands)
+const LOAD_TIMEOUT_MS = 15000;  // a channel that hasn't started playing after this long counts as "not loading"
+const SKIP_DELAY_S = 3;         // countdown before auto-skipping
+const MAX_AUTO_SKIPS = 10;      // stop auto-skipping after this many dead channels in a row
 const MAX_RETRIES = 3;
 const FAV_FILTER = '*fav';
 
@@ -587,7 +587,8 @@ function setLogo(img, src) {
 	img.src = src || FALLBACK_LOGO;
 }
 
-
+/* The timeout uses Promise.race instead of an AbortSignal: some hosts/previews proxy fetch()
+   through postMessage, which throws "DataCloneError: AbortSignal object could not be cloned". */
 function fetchText(url, ms = 20000) {
 	let timer;
 	const timeout = new Promise((_, reject) => {
@@ -635,8 +636,8 @@ function parseM3U(text) {
 /* ---------- State ---------- */
 const channels = [];
 const seenUrls = new Set();
-const failed = new Set();
-const favs = new Set(store.get(FAV_KEY, []));
+const failed = new Set();                       // stream URLs that failed to load this session
+const favs = new Set(store.get(FAV_KEY, []));   // favourite stream URLs
 let currentIndex = 0;
 let hls = null;
 let loadToken = 0;
