@@ -415,7 +415,7 @@ function saveData(){
 const name = document.getElementById("inputName").value;
 const logo = document.getElementById("inputLogo").value;
 const url = document.getElementById("inputUrl").value;
-/* SINGLE CHANNEL */
+
 if(!isM3U){
 channels.push({
 name,
@@ -427,7 +427,7 @@ render(channels);
 closePopup();
 return;
 }
-/* M3U PARSER */
+
 fetch(url)
 .then(res => res.text())
 .then(data => {
@@ -452,15 +452,21 @@ closePopup();
 
 const channels = [
 	{
-		name:"GoLive",
-		logo:"",
-		url:"https://d1211whpimeups.cloudfront.net/smil:rtbgo/chunklist.m3u8",
+		name:"DD Sports",
+		logo:"https://dtil.tmsimg.com/assets/s158255_ld_h15_aa.png?lock=720x540",
+		url:"https://cdn.pishow.tv/ott/live/1161/master.m3u8",
+		category:"Sports"
+	},
+	{
+		name:"M Sports",
+		logo:"https://msports.pk/wp-content/uploads/2026/02/m-sports-300.png",
+		url:"https://cdn.rabta.stream/M-Sports/index.m3u8",
 		category:"Sports"
 	}
 ];
 
 const M3U_URL =
-"https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/IPTV-Playlist.m3u";
+"https://iptv-org.github.io/iptv/categories/sports.m3u";
 
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
@@ -470,33 +476,33 @@ const current = document.getElementById("currentChannel");
 
 let currentIndex = 0;
 let hls;
-/* MENU */
+
 function toggleMenu(){
 sidebar.classList.toggle("active");
 overlay.classList.toggle("active");
 }
-/* LOAD CHANNEL */
+
 function loadChannel(ch){
-/* SHOW BUFFER */
+
 document.getElementById("buffer").style.display = "inline-block";
-/* FADE EFFECT */
+
 const nameEl = document.getElementById("currentName");
 const logoEl = document.getElementById("currentLogo");
 
 nameEl.style.opacity = 0;
 logoEl.style.opacity = 0;
-/* update index */
+
 currentIndex = channels.findIndex(c => c.name === ch.name);
-/* active highlight */
+
 document.querySelectorAll(".channel").forEach(el=>{
 el.classList.remove("active");
 });
 
 const activeEl = document.getElementById(ch.name);
 if(activeEl) activeEl.classList.add("active");
-/* update nav */
+
 updateNavPreview();
-/* HLS */
+
 if(hls){
 hls.destroy();
 }
@@ -508,9 +514,9 @@ hls.attachMedia(video);
 
 hls.on(Hls.Events.MANIFEST_PARSED,()=>{
 video.play();
-/* HIDE BUFFER */
+
 document.getElementById("buffer").style.display = "none";
-/* FADE IN UI */
+
 setTimeout(()=>{
 nameEl.innerText = ch.name;
 logoEl.src = ch.logo;
@@ -521,7 +527,7 @@ logoEl.style.opacity = 1;
 }else{
 video.src = ch.url;
 video.play();
-/* UI update */
+
 document.getElementById("buffer").style.display = "none";
 nameEl.innerText = ch.name;
 logoEl.src = ch.logo;
@@ -623,11 +629,11 @@ let prevIndex = (currentIndex - 1 + channels.length) % channels.length;
 let nextIndex = (currentIndex + 1) % channels.length;
 document.getElementById("prevLogo").src = channels[prevIndex].logo;
 document.getElementById("nextLogo").src = channels[nextIndex].logo;
-/* bind click */
+
 document.getElementById("prevBtn").onclick = prevChannel;
 document.getElementById("nextBtn").onclick = nextChannel;
 }
-/* RENDER */
+
 function render(data){
 list.innerHTML = "";
 data.forEach(ch=>{
@@ -652,7 +658,7 @@ function prevChannel(){
 let prev = (currentIndex - 1 + channels.length) % channels.length;
 loadChannel(channels[prev]);
 }
-/* SEARCH */
+
 document.getElementById("search").addEventListener("input",function(){
 const val = this.value.toLowerCase();
 const filtered = channels.filter(c =>
@@ -660,7 +666,7 @@ c.name.toLowerCase().includes(val)
 );
 render(filtered);
 });
-/* AUTO PLAY FIRST CHANNEL */
+
 window.addEventListener("load",async()=>{
 
     await loadRemotePlaylist();
